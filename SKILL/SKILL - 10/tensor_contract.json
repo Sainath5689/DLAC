@@ -1,0 +1,55 @@
+{
+  "model": "TinyYOLO (replace with VisionPort detector)",
+  "mode": "eval / inference_mode, requires_grad=False",
+  "input": {
+    "name": "images",
+    "dtype": "float32",
+    "shape": [
+      "batch",
+      3,
+      320,
+      320
+    ],
+    "layout": "NCHW",
+    "channels": "RGB",
+    "range": "[0,1] (divide by 255)",
+    "preprocessing": "letterbox to IMGxIMG, pad value 114"
+  },
+  "output": {
+    "name": "preds",
+    "dtype": "float32",
+    "shape": [
+      "batch",
+      1600,
+      13
+    ],
+    "row": "[cx, cy, w, h, objectness, class_scores...]",
+    "box_units": "pixels in letterboxed input space",
+    "scores": "sigmoid already applied"
+  },
+  "outside_graph": [
+    "conf threshold",
+    "NMS",
+    "un-letterbox to original image coords"
+  ],
+  "dynamic_axes": {
+    "images": {
+      "0": "batch"
+    },
+    "preds": {
+      "0": "batch"
+    }
+  },
+  "verified_checks": {
+    "input dtype float32": true,
+    "input range in [0,1]": true,
+    "input shape [B,3,IMG,IMG]": true,
+    "output shape [B,N,5+C]": true,
+    "output dtype float32": true,
+    "output finite (no NaN/Inf)": true,
+    "obj/class scores in [0,1]": true,
+    "eval mode": true,
+    "batch independence": true,
+    "deterministic": true
+  }
+}
